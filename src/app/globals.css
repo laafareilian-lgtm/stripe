@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Charte graphique « Les Porteurs de Soins »
+   Couleurs relevées au pixel près sur le logo officiel (public/brand/).
+   Les variantes deep / soft gardent la même teinte : lisibilité et surfaces.
+   Miroir JS : src/lib/brand.ts
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Couleurs du logo */
+  --color-brand-navy: #244055;   /* silhouettes & lettrage */
+  --color-brand-teal: #86b1b8;   /* globe & vêtements */
+  --color-brand-orange: #e66637; /* robes : accent chaleureux */
+  --color-brand-peach: #e5b48a;  /* mains */
+
+  /* Déclinaisons */
+  --color-brand-navy-deep: #172c3c;
+  --color-brand-ink: #0e1b26;
+  --color-brand-teal-deep: #3e7580;   /* texte bleu-vert lisible sur fond clair */
+  --color-brand-teal-soft: #e1eef0;
+  --color-brand-orange-deep: #c4502a; /* texte orange lisible sur fond clair */
+  --color-brand-peach-soft: #f8ebdd;
+  --color-brand-cream: #fbf8f3;       /* fond chaleureux de l'écran */
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-montserrat);
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-brand-cream);
+  color: var(--color-brand-navy);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Écran géant : maquette 1920×1080 (120rem × 67,5rem) mise à l'échelle de
+   n'importe quel écran ou vidéoprojecteur, sans jamais de défilement.
+   1rem = 16px en 1080p ; toutes les classes Tailwind suivent proportionnellement.
+   ────────────────────────────────────────────────────────────────────────── */
+:root:has(.event-screen) {
+  font-size: min(calc(100vw / 120), calc(100vh / 67.5));
+  font-size: min(calc(100vw / 120), calc(100dvh / 67.5));
+  overflow: hidden;
+}
+
+:root:has(.event-screen) body {
+  overflow: hidden;
+}
+
+/* Reflet qui balaie la jauge */
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.gauge-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 80%
+  );
+  animation: shimmer 3.2s ease-in-out infinite;
+}
+
+/* Halos d'arrière-plan qui respirent lentement */
+@keyframes float-glow {
+  0%, 100% { opacity: 0.8; transform: translate(0, 0) scale(1); }
+  50% { opacity: 1; transform: translate(3%, -3%) scale(1.08); }
+}
+
+.bg-glow {
+  animation: float-glow 14s ease-in-out infinite;
+}
+
+/* Halo lumineux autour du QR code */
+@keyframes qr-halo {
+  0%, 100% { opacity: 0.45; transform: scale(0.98); }
+  50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+.qr-halo {
+  animation: qr-halo 4s ease-in-out infinite;
+}
+
+/* Bulle « +50 € · Merci ! » à chaque nouveau don */
+@keyframes gift-pop {
+  0% { opacity: 0; transform: translateY(0.75rem) scale(0.7); }
+  8% { opacity: 1; transform: translateY(0) scale(1.08); }
+  14% { transform: scale(1); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-0.75rem); }
+}
+
+.gift-pop {
+  animation: gift-pop 5.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
