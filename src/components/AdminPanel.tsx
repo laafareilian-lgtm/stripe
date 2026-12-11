@@ -45,6 +45,8 @@ export default function AdminPanel() {
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [amount, setAmount] = useState("");
   const [donorName, setDonorName] = useState("");
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetText, setResetText] = useState("");
 
   const refresh = useCallback(async () => {
     try {
@@ -150,11 +152,18 @@ export default function AdminPanel() {
     );
   };
 
-  const reset = () => {
-    if (!window.confirm("Vider TOUTE la table et remettre le compteur à zéro ?")) return;
-    if (window.prompt('Tapez "RESET" pour confirmer') !== "RESET") return;
+  // Confirmation dans la page (les popups prompt/confirm peuvent être bloquées par le navigateur)
+  const resetConfirmed = resetText.trim().toUpperCase() === "RESET";
+
+  const reset = (e: FormEvent) => {
+    e.preventDefault();
+    if (!resetConfirmed) return;
     void run(
-      () => api("/api/admin/donations?all=true", { method: "DELETE" }).then(() => undefined),
+      () =>
+        api("/api/admin/donations?all=true", { method: "DELETE" }).then(() => {
+          setResetOpen(false);
+          setResetText("");
+        }),
       "Compteur remis à zéro",
     );
   };
@@ -315,13 +324,42 @@ export default function AdminPanel() {
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
             <h2 className="font-semibold">Dons enregistrés (200 derniers)</h2>
             <button
-              onClick={reset}
+              onClick={() => {
+                setResetOpen((open) => !open);
+                setResetText("");
+              }}
               disabled={busy}
               className="flex items-center gap-2 rounded-lg bg-red-500/20 px-3 py-2 text-sm font-semibold text-red-200 hover:bg-red-500/30 disabled:opacity-60"
             >
-              <RotateCcw className="h-4 w-4" /> Remettre à zéro
+              <RotateCcw className="h-4 w-4" /> {resetOpen ? "Annuler" : "Remettre à zéro"}
             </button>
           </div>
+          {resetOpen && (
+            <form
+              onSubmit={reset}
+              className="flex flex-wrap items-center gap-3 border-b border-red-500/30 bg-red-500/10 px-6 py-4 text-sm"
+            >
+              <p className="w-full text-red-100">
+                Tous les dons ({donations.length}, {formatEurosPrecise(totalCents)}) seront définitivement supprimés
+                et l&apos;écran repartira de 0 €. Tapez <strong>RESET</strong> pour confirmer.
+              </p>
+              <input
+                autoFocus
+                value={resetText}
+                onChange={(e) => setResetText(e.target.value)}
+                placeholder="RESET"
+                className="w-40 rounded-lg border border-red-400/40 bg-black/40 px-4 py-2 uppercase outline-none focus:border-red-300"
+              />
+              <button
+                type="submit"
+                disabled={busy || !resetConfirmed}
+                className="flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-400 disabled:opacity-40"
+              >
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                Tout supprimer
+              </button>
+            </form>
+          )}
           {donations.length === 0 ? (
             <p className="px-6 py-10 text-center text-white/50">Aucun don pour le moment.</p>
           ) : (
